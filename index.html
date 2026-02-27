@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOZA RELOAD - DAFTAR HARGA</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f7f9; margin: 0; padding: 10px; padding-bottom: 220px; }
+    .card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 450px; margin: auto; text-align: center; overflow: hidden; }
+    
+    .header { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+    .header h2 { color: #0056b3; margin: 0; font-size: 26px; text-transform: uppercase; letter-spacing: 1px; }
+    .tagline { font-size: 11px; font-weight: bold; color: #666; margin: 5px 0; letter-spacing: 2px; }
+    .date-box { display: inline-block; background: #eef2f7; border: 1px solid #0056b3; padding: 5px 12px; border-radius: 6px; font-size: 11px; color: #0056b3; font-weight: bold; margin-top: 8px; }
+
+    /* TOMBOL OPERATOR */
+    .filter-group { 
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 5px; margin-bottom: 10px; 
+      justify-content: flex-start; -webkit-overflow-scrolling: touch; white-space: nowrap;
+    }
+    .filter-group::-webkit-scrollbar { display: none; }
+    .btn-filter { 
+      background: white; border: 1px solid #0056b3; padding: 8px 18px; border-radius: 20px; 
+      font-size: 12px; cursor: pointer; font-weight: bold; color: #0056b3; flex-shrink: 0;
+    }
+    .btn-filter.active { background: #0056b3; color: white; }
+
+    .search-box { width: 100%; padding: 14px; border: 2px solid #eef2f7; border-radius: 12px; box-sizing: border-box; margin-bottom: 10px; font-size: 16px; text-align: center; outline: none; }
+
+    /* TABEL STYLE */
+    .table-header { 
+      display: flex; background: #0056b3; color: white; font-size: 11px; font-weight: bold; 
+      padding: 12px 5px; border-radius: 8px 8px 0 0; margin-top: 5px; 
+    }
+    .h-kode { width: 65px; text-align: center; }
+    .h-nama { flex: 1; text-align: center; } 
+    .h-harga { width: 100px; text-align: right; padding-right: 10px; }
+
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    tr:nth-child(even) { background-color: #f9f9f9; }
+    td { padding: 15px 2px; vertical-align: middle; font-size: 13px; border-bottom: 1px solid #eee; position: relative; }
+    
+    .col-kode { width: 65px; text-align: center; cursor: pointer; }
+    .col-nama { text-align: center; color: #333; font-weight: 600; } 
+    .col-harga { width: 100px; text-align: right; padding-right: 10px; }
+    
+    .kode { color: #0056b3; font-weight: bold; background: #eef2f7; padding: 5px 8px; border-radius: 6px; font-size: 10px; border: 1px dashed #0056b3; }
+    .harga { font-weight: 800; color: #28a745; font-size: 15px; }
+
+    .copy-hint { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #333; color: white; font-size: 9px; padding: 2px 6px; border-radius: 4px; display: none; }
+
+    /* --- EFEK WA GELEMUNG (PULSING ANIMATION) --- */
+    .wa-float {
+      position: fixed; bottom: 155px; right: 20px; background-color: #25d366; color: white;
+      padding: 12px 20px; border-radius: 50px; font-size: 13px; font-weight: bold;
+      z-index: 100; display: flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+      animation: gelemung 1.5s infinite; /* Menjalankan efek gelemung */
+    }
+
+    @keyframes gelemung {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+    /* ------------------------------------------- */
+    
+    .footer { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 10px 15px 15px 15px; border-top: 1px solid #ddd; text-align: center; z-index: 90; }
+    .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 450px; margin: 5px auto 0 auto; }
+    .btn { padding: 12px; border-radius: 8px; text-decoration: none; color: white; font-size: 12px; font-weight: bold; text-align: center; }
+    .wa { background: #25d366; }
+    .tele { background: #0088cc; grid-column: span 2; }
+    .copyright { font-size: 10px; color: #aaa; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+
+    #copy-notif {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.8); color: white; padding: 10px 25px; border-radius: 30px;
+      font-size: 14px; display: none; z-index: 1000; font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div id="copy-notif">KODE TERSALIN!</div>
+
+<a href="https://wa.me/6281234567890?text=Halo%20Admin%20Moza%20Reload" class="wa-float" target="_blank">
+  <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+    <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+  </svg>
+  <span>CHAT WA CS</span>
+</a>
+
+<div class="card">
+  <div class="header">
+    <h2>MOZA RELOAD</h2>
+    <div class="tagline">FAST • SAFE • TRUSTED</div>
+    <div class="date-box" id="tgl-update">Menghubungkan...</div>
+  </div>
+
+  <div class="filter-group" id="tombol-operator"></div>
+  <input type="text" id="cari" class="search-box" placeholder="Cari Produk..." onkeyup="filter()">
+  
+  <div class="table-header">
+    <div class="h-kode">KODE</div>
+    <div class="h-nama">NAMA PRODUK</div>
+    <div class="h-harga">HARGA</div>
+  </div>
+
+  <div id="hasil-tabel"></div>
+</div>
+
+<div class="footer">
+  <div class="copyright">
+    &copy; <span id="year"></span> MOZA RELOAD - ALL RIGHTS RESERVED
+  </div>
+  <div class="btn-group">
+    <a href="https://wa.me/628111" class="btn wa">WA CENTER 1</a>
+    <a href="https://wa.me/628222" class="btn wa">WA CENTER 2</a>
+    <a href="https://t.me/MozaReload" class="btn tele">✈️ TELEGRAM CENTER</a>
+  </div>
+</div>
+
+<script>
+  let SEMUA_DATA = [];
+
+  window.onload = async function() {
+    updateWaktu();
+    document.getElementById('year').innerText = new Date().getFullYear();
+    try {
+      const res = await fetch('proses.php');
+      const teks = await res.text();
+      if(teks) {
+        let baris = teks.split('\n');
+        SEMUA_DATA = [];
+        let daftarOperator = new Set();
+        baris.forEach(l => {
+          if(l.includes('#') && l.includes('=')) {
+            let k = l.split('#')[1].split('-')[0].trim();
+            let n = l.split('-')[1].split('=')[0].trim();
+            let h = l.split('=')[1].trim();
+            SEMUA_DATA.push({ k, n, h });
+            let namaOperator = n.split(' ')[0].toUpperCase();
+            if(namaOperator.length > 2) daftarOperator.add(namaOperator);
+          }
+        });
+        buatTombol(daftarOperator);
+        tampilkan(SEMUA_DATA);
+      }
+    } catch (e) {
+      document.getElementById('tgl-update').innerText = "OFFLINE";
+    }
+  };
+
+  function buatTombol(operatorSet) {
+    let areaTombol = document.getElementById('tombol-operator');
+    let html = `<button class="btn-filter active" onclick="filterKhusus('', this)">SEMUA</button>`;
+    Array.from(operatorSet).sort().forEach(op => {
+      html += `<button class="btn-filter" onclick="filterKhusus('${op}', this)">${op}</button>`;
+    });
+    areaTombol.innerHTML = html;
+  }
+
+  function updateWaktu() {
+    const d = new Date();
+    document.getElementById('tgl-update').innerText = "Update: " + d.toLocaleString('id-ID');
+  }
+
+  function salinTeks(e, teks) {
+    navigator.clipboard.writeText(teks);
+    const notif = document.getElementById('copy-notif');
+    notif.style.display = 'block';
+    const hint = e.currentTarget.querySelector('.copy-hint');
+    if(hint) {
+      hint.style.display = 'block';
+      setTimeout(() => { hint.style.display = 'none'; }, 800);
+    }
+    setTimeout(() => { notif.style.display = 'none'; }, 1200);
+  }
+
+  function tampilkan(data) {
+    let html = '<table>';
+    data.forEach(i => {
+      html += `<tr>
+        <td class="col-kode" onclick="salinTeks(event, '${i.k}')">
+          <div class="copy-hint">Salin</div>
+          <span class="kode">${i.k}</span>
+        </td>
+        <td class="col-nama">${i.n}</td>
+        <td class="col-harga" onclick="salinTeks(event, '${i.h}')">
+           <div class="copy-hint">Salin</div>
+           <span class="harga">Rp ${i.h}</span>
+        </td>
+      </tr>`;
+    });
+    document.getElementById('hasil-tabel').innerHTML = html + '</table>';
+  }
+
+  function filterKhusus(keyword, el) {
+    document.getElementById('cari').value = keyword;
+    filter();
+    document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+    el.classList.add('active');
+    el.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+  }
+
+  function filter() {
+    let v = document.getElementById('cari').value.toUpperCase();
+    let f = SEMUA_DATA.filter(i => i.n.toUpperCase().includes(v) || i.k.toUpperCase().includes(v) || i.h.includes(v));
+    tampilkan(f);
+  }
+</script>
+
+</body>
+</html>
